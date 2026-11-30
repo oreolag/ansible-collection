@@ -18,11 +18,13 @@
   </p>
 </h1>
 
+<!-- docs:ansible_collection_readme_intro:start -->
 The Oreol Ansible Collection provides reusable playbooks and roles that help you set up, configure, and maintain the Linux hosts and heterogeneous computing resources in your Oreol cluster.
 
 It brings together shared automation for software installation and system administration, while keeping each cluster’s inventory, variables, and configuration management database (CMDB) in its own repository.
 
 The collection powers Oreol Management (`omgmt`) and can also be used directly with Ansible.
+<!-- docs:ansible_collection_readme_intro:end -->
 
 ## Install the collection
 
