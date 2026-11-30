@@ -26,14 +26,32 @@ It brings together shared automation for software installation and system admini
 The collection powers Oreol Management (`omgmt`) and can also be used directly with Ansible.
 <!-- docs:ansible_collection_readme_intro:end -->
 
-## Install the collection
+<!-- docs:ansible_collection_readme_installation:start -->
+## Installation
+The recommended way to use the collection is through Oreol Management (omgmt). It can also be used independently with Ansible. To install it, run:
 
 ```bash
 ansible-galaxy collection install oreol.mgmt
 ```
 
-### Update the collection
+### Updating the collection
+To update an existing installation, run:
 
 ```bash
 ansible-galaxy collection install oreol.mgmt --upgrade
 ```
+<!-- docs:ansible_collection_readme_installation:end -->
+
+<!-- docs:ansible_collection_readme_odev_management:start -->
+## `odev` Management
+The collection’s main focus is managing the lifecycle of Oreol CLI (`odev`), including installation, updates, configuration, and uninstallation through playbooks such as `odev_install`, `odev_update`, and `odev_uninstall`.
+
+Detailed documentation and examples coming soon.
+<!-- docs:ansible_collection_readme_odev_management:end -->
+
+<!-- docs:ansible_collection_readme_cmdb_management:start -->
+## CMDB Management
+The configuration management database (CMDB) is an essential part of the Oreol environment. The collection provides playbooks for distributing and maintaining the cluster information used by `odev` and related tools.
+
+Detailed documentation and examples coming soon.
+<!-- docs:ansible_collection_readme_cmdb_management:end -->
