@@ -21,9 +21,7 @@
 <!-- docs:ansible_collection_readme_intro:start -->
 The Oreol Ansible Collection provides reusable playbooks and roles that help you set up, configure, and maintain the Linux hosts and heterogeneous computing resources in your Oreol cluster.
 
-It brings together shared automation for software installation and system administration, while keeping each cluster’s inventory, variables, and configuration management database (CMDB) in its own repository.
-
-The collection powers Oreol Management (`omgmt`) and can also be used directly with Ansible.
+When used through Oreol Management (`omgmt`), the collection provides shared automation for software installation and system administration, while keeping each cluster’s inventory, variables, and configuration management database (CMDB) in its own repository.
 <!-- docs:ansible_collection_readme_intro:end -->
 
 <!-- docs:ansible_collection_readme_installation:start -->
@@ -42,15 +40,17 @@ ansible-galaxy collection install oreol.mgmt --upgrade
 ```
 <!-- docs:ansible_collection_readme_installation:end -->
 
+## Roles and Playbooks
+
 <!-- docs:ansible_collection_readme_odev_management:start -->
-## `odev` Management
+### `odev` Management
 The collection’s main focus is managing the lifecycle of Oreol CLI (`odev`), including installation, updates, configuration, and uninstallation through playbooks such as `odev_install`, `odev_update`, and `odev_uninstall`.
 
 Detailed documentation and examples coming soon.
 <!-- docs:ansible_collection_readme_odev_management:end -->
 
 <!-- docs:ansible_collection_readme_cmdb_management:start -->
-## CMDB Management
+### CMDB Management
 The configuration management database (CMDB) is an essential part of the Oreol environment. The collection provides playbooks for distributing and maintaining the cluster information used by `odev` and related tools.
 
 Detailed documentation and examples coming soon.
