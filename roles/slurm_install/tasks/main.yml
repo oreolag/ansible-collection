@@ -1,0 +1,16 @@
+---
+- name: Require a Slurm controller or worker inventory group
+  ansible.builtin.assert:
+    that:
+      - "'slurm_controllers' in group_names or 'slurm_workers' in group_names"
+    fail_msg: "Target hosts in slurm_controllers or slurm_workers."
+
+- name: Install Slurm controller packages
+  ansible.builtin.include_role:
+    name: oreol.mgmt.slurm_controller_install
+  when: "'slurm_controllers' in group_names"
+
+- name: Install Slurm worker packages
+  ansible.builtin.include_role:
+    name: oreol.mgmt.slurm_worker_install
+  when: "'slurm_workers' in group_names"

@@ -1,0 +1,9 @@
+---
+- name: Install Slurm controller packages
+  ansible.builtin.apt:
+    name:
+      - slurmctld
+      - slurm-client
+      - munge
+    state: present
+    update_cache: true

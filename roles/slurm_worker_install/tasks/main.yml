@@ -1,0 +1,9 @@
+---
+- name: Install Slurm worker packages
+  ansible.builtin.apt:
+    name:
+      - slurmd
+      - slurm-client
+      - munge
+    state: present
+    update_cache: true
