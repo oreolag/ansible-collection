@@ -1,0 +1,9 @@
+---
+- name: Install shared Slurm MUNGE authentication
+  hosts: "{{ oreol_target }}"
+  become: true
+  gather_facts: true
+  any_errors_fatal: true
+
+  roles:
+    - oreol.mgmt.slurm_install_munge

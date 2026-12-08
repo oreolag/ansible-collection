@@ -1,0 +1,6 @@
+---
+- name: Restart Slurm MUNGE
+  ansible.builtin.systemd_service:
+    name: munge
+    state: restarted
+  when: not ansible_check_mode

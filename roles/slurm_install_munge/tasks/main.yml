@@ -1,0 +1,71 @@
+---
+- name: Validate the shared MUNGE key before changes
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Install MUNGE without starting it with a generated key
+  ansible.builtin.apt:
+    name: munge
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    policy_rc_d: 101
+
+- name: Protect the MUNGE configuration directory
+  ansible.builtin.file:
+    path: /etc/munge
+    state: directory
+    owner: munge
+    group: munge
+    mode: "0700"
+
+- name: Install the exact binary MUNGE key
+  when: not ansible_check_mode
+  block:
+    - name: Create a private temporary key file
+      ansible.builtin.tempfile:
+        state: file
+        prefix: ansible-munge-
+      register: slurm_munge_temp
+
+    - name: Decode the shared key into the private file
+      ansible.builtin.shell:
+        cmd: "base64 --decode > {{ slurm_munge_temp.path | quote }}"
+        stdin: "{{ slurm.munge_key_base64 | regex_replace('\\s', '') }}"
+        stdin_add_newline: false
+      changed_when: false
+      no_log: true
+
+    - name: Install the shared authentication key
+      ansible.builtin.copy:
+        src: "{{ slurm_munge_temp.path }}"
+        dest: /etc/munge/munge.key
+        remote_src: true
+        owner: munge
+        group: munge
+        mode: "0600"
+      no_log: true
+      diff: false
+      notify: Restart Slurm MUNGE
+  always:
+    - name: Remove the temporary key file
+      ansible.builtin.file:
+        path: "{{ slurm_munge_temp.path }}"
+        state: absent
+      when: slurm_munge_temp is defined and slurm_munge_temp.path is defined
+
+- name: Apply a changed MUNGE key before verification
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start MUNGE
+  ansible.builtin.systemd_service:
+    name: munge
+    enabled: true
+    state: started
+
+- name: Verify local MUNGE credential encoding and decoding
+  ansible.builtin.shell:
+    cmd: "set -o pipefail; munge -n | unmunge"
+    executable: /bin/bash
+  changed_when: false
+  no_log: true
+  when: not ansible_check_mode
