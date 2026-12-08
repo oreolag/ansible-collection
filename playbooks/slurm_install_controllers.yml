@@ -7,3 +7,4 @@
 
   roles:
     - oreol.mgmt.slurm_install_controllers
+    - oreol.mgmt.slurm_install_munge

@@ -36,7 +36,8 @@ key, as do their workers. See the [MUNGE key documentation](https://github.com/d
 This role does not configure primary/backup Slurm controllers or choose between
 them. Plural naming allows selecting multiple controller hosts for installation.
 
-This step only validates the inventory key and installs packages: it does not
-deploy or replace `/etc/munge/munge.key`, configure Slurm, or explicitly manage
-services. Package installation follows the distribution's normal service behavior.
-MUNGE deployment and Slurm configuration are separate subsequent steps.
+The role itself validates the inventory key and installs packages. The matching
+playbook then runs [slurm_install_munge](../slurm_install_munge/README.md) to
+deploy `/etc/munge/munge.key`, enable/start MUNGE, and verify local credentials.
+Changed keys trigger a MUNGE restart. Slurm configuration and explicit activation
+of `slurmctld` remain separate subsequent steps.
