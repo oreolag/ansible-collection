@@ -8,5 +8,9 @@ Package installation follows the distribution's normal service behavior.
 omgmt run playbook --name slurm_controller_install --hosts slurm_controllers
 ```
 
-Run this playbook independently, or use [slurm_install](../slurm_install/README.md)
-to select controller and worker roles from inventory groups.
+Select the intended controller host or inventory group explicitly with `--hosts`.
+The group name above is an example, not a required name. The playbook does not
+select hosts from the CMDB or infer controller assignments.
+
+Worker packages are installed separately by the Oreol CLI installer on every
+odev machine. Cluster configuration and authentication are separate steps.
