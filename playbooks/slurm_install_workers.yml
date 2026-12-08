@@ -1,0 +1,10 @@
+---
+- name: Install Slurm workers
+  hosts: "{{ oreol_target }}"
+  become: true
+  gather_facts: true
+  any_errors_fatal: true
+
+  roles:
+    - oreol.mgmt.slurm_install_workers
+    - oreol.mgmt.slurm_install_munge

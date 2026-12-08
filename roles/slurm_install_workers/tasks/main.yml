@@ -1,0 +1,15 @@
+---
+- name: Validate the shared MUNGE key before installing worker packages
+  ansible.builtin.include_role:
+    name: oreol.mgmt.slurm_install_munge
+    tasks_from: validate
+
+- name: Install Slurm worker packages
+  ansible.builtin.apt:
+    name:
+      - slurmd
+      - slurm-client
+      - munge
+    state: present
+    update_cache: true
+    policy_rc_d: 101

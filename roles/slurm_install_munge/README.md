@@ -6,8 +6,9 @@ controller and assigned workers in the same MUNGE security realm.
 
 This is authentication setup only. It does not configure Slurm, start
 `slurmctld`/`slurmd`, or infer targets from the CMDB. The `slurm_install_controllers`
-playbook calls this role after installing controller packages. It can also be
-run independently using the `slurm_install_munge` playbook.
+and `slurm_install_workers` playbooks call this role after installing their
+respective packages. It can also be run independently using the
+`slurm_install_munge` playbook.
 
 ## Inventory key
 
