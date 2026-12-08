@@ -33,6 +33,14 @@
     group: root
     mode: "0644"
 
+- name: Copy slurm file
+  ansible.builtin.copy:
+    src: "{{ inventory_dir }}/cmdb/slurm.yml"
+    dest: "{{ cmdb.remote_path }}/slurm.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Copy odev user-data configuration
   ansible.builtin.copy:
     src: "{{ inventory_dir }}/cmdb/odev_path.yml"
