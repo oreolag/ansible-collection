@@ -1,0 +1,60 @@
+---
+- name: Read the Slurm catalogue from the controller-side CMDB
+  ansible.builtin.set_fact:
+    slurm_catalogue: "{{ lookup('ansible.builtin.file', inventory_dir ~ '/cmdb/slurm.yml') | from_yaml }}"
+    slurm_matching_clusters: []
+    slurm_workers: []
+
+- name: Find the cluster containing this inventory host
+  ansible.builtin.set_fact:
+    slurm_matching_clusters: "{{ slurm_matching_clusters + [item] }}"
+  loop: "{{ slurm_catalogue.controllers }}"
+  when: inventory_hostname_short == item.name or inventory_hostname_short in item.workers
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Require exactly one Slurm cluster for each selected host
+  ansible.builtin.assert:
+    that:
+      - slurm_matching_clusters | length == 1
+    fail_msg: "Each selected host must belong to exactly one controller entry in cmdb/slurm.yml."
+
+- name: Select this host's Slurm cluster
+  ansible.builtin.set_fact:
+    slurm_cluster: "{{ slurm_matching_clusters[0] }}"
+
+- name: Validate the cluster definition
+  ansible.builtin.assert:
+    that:
+      - slurm_cluster.name is match('^[A-Za-z0-9][A-Za-z0-9_-]*$')
+      - slurm_cluster.cluster_name is match('^[A-Za-z0-9][A-Za-z0-9_-]*$')
+      - slurm_cluster.ip is string
+      - slurm_cluster.ip is match('^[0-9A-Fa-f:.]+$')
+      - slurm_cluster.workers is sequence
+      - slurm_cluster.workers is not string
+      - slurm_cluster.workers is not mapping
+      - slurm_cluster.workers | length > 0
+      - slurm_cluster.workers | unique | length == slurm_cluster.workers | length
+      - slurm_cluster.name not in slurm_cluster.workers
+
+- name: Read worker resources from the CMDB
+  ansible.builtin.include_tasks: worker.yml
+  loop: "{{ slurm_cluster.workers }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Ensure the Slurm configuration directory exists
+  ansible.builtin.file:
+    path: /etc/slurm
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Write this cluster's shared Slurm configuration
+  ansible.builtin.template:
+    src: slurm.conf.j2
+    dest: /etc/slurm/slurm.conf
+    owner: root
+    group: root
+    mode: "0644"

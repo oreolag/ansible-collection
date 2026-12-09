@@ -1,0 +1,58 @@
+---
+- name: Validate the worker name and inventory identity
+  ansible.builtin.assert:
+    that:
+      - item is match('^[A-Za-z0-9][A-Za-z0-9_-]*$')
+      - worker_inventory_hosts | length == 1
+    fail_msg: "Worker {{ item }} must have one unambiguous FQDN (preferred) or short name in the inventory."
+  vars:
+    worker_fqdns: "{{ groups['all'] | select('match', '^' ~ (item | regex_escape) ~ '\\.') | list }}"
+    worker_inventory_hosts: "{{ worker_fqdns if worker_fqdns else ([item] if item in groups['all'] else []) }}"
+
+- name: Initialize this worker's mapped resources
+  ansible.builtin.set_fact:
+    slurm_worker_resources: {}
+
+- name: Read configured worker fields from the CMDB
+  ansible.builtin.set_fact:
+    slurm_worker_resources: >-
+      {{ slurm_worker_resources | combine({
+        worker_field.key: field_path[0] | ansible.builtin.extract(worker_cmdb, field_path[1:])
+      }) }}
+  vars:
+    worker_cmdb: "{{ lookup('ansible.builtin.file', inventory_dir ~ '/cmdb/' ~ item ~ '.yml') | from_yaml }}"
+    field_path: "{{ worker_field.value.split('.') }}"
+  loop: "{{ slurm_worker_fields | dict2items }}"
+  loop_control:
+    loop_var: worker_field
+    label: "{{ worker_field.key }} <- {{ worker_field.value }}"
+
+- name: Validate mapped Slurm parameters
+  ansible.builtin.assert:
+    that:
+      - worker_field.key is match('^[A-Za-z][A-Za-z0-9]*$')
+      - worker_field.key not in ['NodeName', 'NodeAddr', 'State']
+      - (worker_field.value | string) is match('^[^\\s#=]+$')
+    fail_msg: "Mapped Slurm fields must be scalar configuration values; NodeName, NodeAddr and State are managed separately."
+  loop: "{{ slurm_worker_resources | dict2items }}"
+  loop_control:
+    loop_var: worker_field
+    label: "{{ worker_field.key }}"
+
+- name: Add the worker and its mapped resources
+  ansible.builtin.set_fact:
+    slurm_workers: >-
+      {{ slurm_workers + [{
+        'NodeName': item,
+        'NodeAddr': hostvars[worker_inventory_hosts[0]].ansible_host | default(worker_inventory_hosts[0])
+      } | combine(slurm_worker_resources)] }}
+  vars:
+    worker_fqdns: "{{ groups['all'] | select('match', '^' ~ (item | regex_escape) ~ '\\.') | list }}"
+    worker_inventory_hosts: "{{ worker_fqdns if worker_fqdns else ([item] if item in groups['all'] else []) }}"
+
+- name: Validate the worker CPU count
+  ansible.builtin.assert:
+    that:
+      - slurm_workers[-1].CPUs is integer
+      - slurm_workers[-1].CPUs > 0
+    fail_msg: "Map CPUs to a positive integer in cmdb/{{ item }}.yml."

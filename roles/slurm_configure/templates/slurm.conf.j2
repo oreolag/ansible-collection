@@ -1,0 +1,22 @@
+# Managed by oreol.mgmt.slurm_configure. Edit the CMDB, then rerun the playbook.
+ClusterName={{ slurm_cluster.cluster_name }}
+SlurmctldHost={{ slurm_cluster.name }}({{ slurm_cluster.ip }})
+
+SlurmUser=slurm
+AuthType=auth/munge
+CredType=cred/munge
+StateSaveLocation=/var/spool/slurmctld
+SlurmdSpoolDir=/var/spool/slurmd
+SlurmctldPidFile=/run/slurmctld.pid
+SlurmdPidFile=/run/slurmd.pid
+
+# First version: CPU scheduling only. Memory and NUMA mapping come separately.
+SelectType=select/cons_tres
+SelectTypeParameters=CR_CPU
+ProctrackType=proctrack/linuxproc
+TaskPlugin=task/affinity
+
+{% for worker in slurm_workers %}
+NodeName={{ worker.NodeName }} NodeAddr={{ worker.NodeAddr }}{% for parameter in slurm_worker_fields %} {{ parameter }}={{ worker[parameter] }}{% endfor %} State=UNKNOWN
+{% endfor %}
+PartitionName=debug Nodes={{ slurm_cluster.workers | join(',') }} Default=YES MaxTime=00:10:00 State=UP

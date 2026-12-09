@@ -1,0 +1,14 @@
+---
+- name: Configure Slurm from the cluster CMDB
+  hosts: "{{ oreol_target }}"
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+
+  vars:
+    # Slurm parameter: dotted path in each worker CMDB file.
+    slurm_worker_fields:
+      CPUs: devices.cpu.count
+
+  roles:
+    - oreol.mgmt.slurm_configure
