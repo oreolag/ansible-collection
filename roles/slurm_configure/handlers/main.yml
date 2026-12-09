@@ -1,0 +1,14 @@
+---
+- name: Restart the configured Slurm controller
+  ansible.builtin.systemd_service:
+    name: slurmctld
+    state: restarted
+  listen: Restart configured Slurm service
+  when: inventory_hostname_short == slurm_cluster.name
+
+- name: Restart the configured Slurm worker
+  ansible.builtin.systemd_service:
+    name: slurmd
+    state: restarted
+  listen: Restart configured Slurm service
+  when: inventory_hostname_short in slurm_cluster.workers

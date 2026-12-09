@@ -44,8 +44,17 @@ throughout that cluster. Selecting fewer hosts only updates those hosts; worker
 definitions still describe the whole cluster. Separate controller entries yield
 separate configurations. Preview with Ansible `--check --diff` before applying.
 
-This initial role writes configuration only. It does not install packages,
-configure MUNGE, start/restart services, create state directories, enforce
-reservations, or map memory/NUMA resources. Run the installation playbooks first.
+The role creates `/var/spool/slurmctld` owned by `slurm:slurm` on controllers
+and `/var/spool/slurmd` owned by `root:root` on workers, with mode `0755`.
+It enables and starts `slurmctld` on controllers and `slurmd` on workers.
+Configuration changes notify handlers that restart only the appropriate service.
+An unchanged run leaves running services alone.
+
+Run the installation playbooks first: packages and shared MUNGE authentication
+must already be configured. This role does not install packages, configure
+MUNGE, enforce reservations, or map memory/NUMA resources.
 The initial `debug` partition schedules CPUs with a ten-minute job limit.
-Service preparation and activation remain a separate step.
+
+After applying, check `systemctl is-active slurmctld` on the controller and
+`systemctl is-active slurmd` on each worker, then run `sinfo -N` to inspect
+node registration. Running services alone do not prove that jobs can run.

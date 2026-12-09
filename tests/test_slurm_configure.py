@@ -7,7 +7,7 @@ with tempfile.TemporaryDirectory() as d:
  (p/'cmdb/slurm.yml').write_text(yaml.safe_dump({'controllers':[{'name':'controller','ip':'10.0.0.1','cluster_name':'test','workers':['worker']}]}))
  (p/'cmdb/worker.yml').write_text('devices:\n  cpu:\n    count: 2\n')
  (p/'hosts').write_text('[all]\ncontroller ansible_connection=local\nworker ansible_connection=local ansible_host=10.0.0.2\nworker.example ansible_connection=local ansible_host=127.0.0.1\n')
- tasks=yaml.safe_load((root/'roles/slurm_configure/tasks/main.yml').read_text())[:-2]
+ tasks=yaml.safe_load((root/'roles/slurm_configure/tasks/main.yml').read_text())[:6]
  tasks[5]['ansible.builtin.include_tasks']=str(root/'roles/slurm_configure/tasks/worker.yml')
  tasks.append({'name':'Render preview','ansible.builtin.template':{'src':str(root/'roles/slurm_configure/templates/slurm.conf.j2'),'dest':str(p/'{{ inventory_hostname }}.conf')}})
  (p/'play.yml').write_text(yaml.safe_dump([{'hosts':'controller:worker.example','gather_facts':False,'vars':yaml.safe_load((root/'playbooks/slurm_configure.yml').read_text())[0]['vars'],'tasks':tasks}]))

@@ -51,6 +51,24 @@
     group: root
     mode: "0755"
 
+- name: Create the controller state directory
+  ansible.builtin.file:
+    path: /var/spool/slurmctld
+    state: directory
+    owner: slurm
+    group: slurm
+    mode: "0755"
+  when: inventory_hostname_short == slurm_cluster.name
+
+- name: Create the worker spool directory
+  ansible.builtin.file:
+    path: /var/spool/slurmd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: inventory_hostname_short in slurm_cluster.workers
+
 - name: Write this cluster's shared Slurm configuration
   ansible.builtin.template:
     src: slurm.conf.j2
@@ -58,3 +76,21 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Restart configured Slurm service
+
+- name: Apply configuration changes before ensuring services are running
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start the Slurm controller
+  ansible.builtin.systemd_service:
+    name: slurmctld
+    enabled: true
+    state: started
+  when: inventory_hostname_short == slurm_cluster.name
+
+- name: Enable and start the Slurm worker
+  ansible.builtin.systemd_service:
+    name: slurmd
+    enabled: true
+    state: started
+  when: inventory_hostname_short in slurm_cluster.workers
