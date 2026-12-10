@@ -4,6 +4,8 @@
   become: true
   strategy: linear
   any_errors_fatal: true
+  vars:
+    hosts_default: odev_servers
 
   roles:
     - oreol.mgmt.odev_ssh_access
