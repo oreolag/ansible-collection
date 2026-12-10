@@ -3,6 +3,8 @@
   hosts: "{{ oreol_target }}"
   become: true
   gather_facts: true
+  vars:
+    hosts_default: odev_servers
 
   roles:
     - oreol.mgmt.odev_install
