@@ -2,6 +2,8 @@
 - name: Copy CMDB data
   hosts: "{{ oreol_target }}"
   become: true
+  vars:
+    hosts_default: managed_servers
 
   roles:
     - oreol.mgmt.cmdb_copy
