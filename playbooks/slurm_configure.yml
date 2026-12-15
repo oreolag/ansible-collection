@@ -6,6 +6,7 @@
   any_errors_fatal: true
 
   vars:
+    hosts_default: slurm_servers
     # Slurm parameter: dotted path in each worker CMDB file.
     slurm_worker_fields:
       CPUs: devices.cpu.count
