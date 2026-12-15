@@ -2,6 +2,8 @@
 ClusterName={{ slurm_cluster.cluster_name }}
 SlurmctldHost={{ slurm_cluster.name }}({{ slurm_cluster.ip }})
 
+ReturnToService=2
+
 SlurmUser=slurm
 AuthType=auth/munge
 CredType=cred/munge
