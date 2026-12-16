@@ -10,7 +10,9 @@
     # Slurm parameter: dotted path in each worker CMDB file.
     slurm_worker_fields:
       CPUs: devices.cpu.count
-      RealMemory: devices.cpu.memory
+      RealMemory:
+        source: devices.cpu.memory
+        real_memory_assigned_percent: 75
 
   roles:
     - oreol.mgmt.slurm_configure

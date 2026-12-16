@@ -21,11 +21,12 @@
       }) }}
   vars:
     worker_cmdb: "{{ lookup('ansible.builtin.file', inventory_dir ~ '/cmdb/' ~ item ~ '.yml') | from_yaml }}"
-    field_path: "{{ worker_field.value.split('.') }}"
+    field_source: "{{ worker_field.value.source if worker_field.value is mapping else worker_field.value }}"
+    field_path: "{{ field_source.split('.') }}"
   loop: "{{ slurm_worker_fields | dict2items }}"
   loop_control:
     loop_var: worker_field
-    label: "{{ worker_field.key }} <- {{ worker_field.value }}"
+    label: "{{ worker_field.key }} <- {{ field_source }}"
 
 - name: Validate the mapped worker memory size
   ansible.builtin.assert:
@@ -34,13 +35,26 @@
     fail_msg: "Map RealMemory to a positive memory size, such as 937MB or 4GB, in cmdb/{{ item }}.yml."
   when: slurm_worker_resources.RealMemory is defined
 
+- name: Validate the assigned worker memory percentage
+  ansible.builtin.assert:
+    that:
+      - memory_assigned_percent is number
+      - memory_assigned_percent is not boolean
+      - memory_assigned_percent > 0
+      - memory_assigned_percent <= 100
+    fail_msg: "real_memory_assigned_percent must be greater than 0 and at most 100."
+  vars:
+    memory_assigned_percent: "{{ slurm_worker_fields.RealMemory.real_memory_assigned_percent | default(100) }}"
+  when: slurm_worker_resources.RealMemory is defined
+
 - name: Convert the mapped worker memory to MiB
   ansible.builtin.set_fact:
     slurm_worker_resources: >-
       {{ slurm_worker_resources | combine({
-        'RealMemory': ((memory_size | float) * memory_units[memory_unit]) | int
+        'RealMemory': ((memory_size | float) * memory_units[memory_unit] * memory_assigned_percent / 100) | int
       }) }}
   vars:
+    memory_assigned_percent: "{{ slurm_worker_fields.RealMemory.real_memory_assigned_percent | default(100) }}"
     memory_value: "{{ slurm_worker_resources.RealMemory | string }}"
     memory_size: "{{ memory_value | regex_replace('[A-Za-z]+$', '') }}"
     memory_unit: "{{ memory_value | regex_search('[A-Za-z]+$') | default('MiB', true) | upper }}"
