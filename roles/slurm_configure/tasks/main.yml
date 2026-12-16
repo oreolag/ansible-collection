@@ -1,4 +1,10 @@
 ---
+- name: Validate the Slurm cgroup enforcement setting
+  ansible.builtin.assert:
+    that:
+      - slurm_cgroup_enforcement is boolean
+    fail_msg: "slurm_cgroup_enforcement must be true or false."
+
 - name: Read the Slurm catalogue from the controller-side CMDB
   ansible.builtin.set_fact:
     slurm_catalogue: "{{ lookup('ansible.builtin.file', inventory_dir ~ '/cmdb/slurm.yml') | from_yaml }}"
@@ -76,6 +82,27 @@
     owner: root
     group: root
     mode: "0644"
+  notify: Restart configured Slurm service
+
+- name: Write the worker cgroup configuration
+  ansible.builtin.template:
+    src: cgroup.conf.j2
+    dest: /etc/slurm/cgroup.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when:
+    - inventory_hostname_short in slurm_cluster.workers
+    - slurm_cgroup_enforcement
+  notify: Restart configured Slurm service
+
+- name: Remove the worker cgroup configuration when enforcement is disabled
+  ansible.builtin.file:
+    path: /etc/slurm/cgroup.conf
+    state: absent
+  when:
+    - inventory_hostname_short in slurm_cluster.workers
+    - not slurm_cgroup_enforcement
   notify: Restart configured Slurm service
 
 - name: Apply configuration changes before ensuring services are running

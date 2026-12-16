@@ -15,8 +15,13 @@ SlurmdPidFile=/run/slurmd.pid
 # CPU and memory scheduling. NUMA mapping and cgroup enforcement come separately.
 SelectType=select/cons_tres
 SelectTypeParameters=CR_CPU_Memory
+{% if slurm_cgroup_enforcement %}
+ProctrackType=proctrack/cgroup
+TaskPlugin=task/cgroup,task/affinity
+{% else %}
 ProctrackType=proctrack/linuxproc
 TaskPlugin=task/affinity
+{% endif %}
 
 {% for worker in slurm_workers %}
 NodeName={{ worker.NodeName }} NodeAddr={{ worker.NodeAddr }}{% for parameter in slurm_worker_fields %} {{ parameter }}={{ worker[parameter] }}{% endfor %} State=UNKNOWN
