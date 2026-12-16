@@ -27,6 +27,44 @@
     loop_var: worker_field
     label: "{{ worker_field.key }} <- {{ worker_field.value }}"
 
+- name: Validate the mapped worker memory size
+  ansible.builtin.assert:
+    that:
+      - (slurm_worker_resources.RealMemory | string) is match('(?i)^[0-9]+([.][0-9]+)?([KMGT]i?B|B)?$')
+    fail_msg: "Map RealMemory to a positive memory size, such as 937MB or 4GB, in cmdb/{{ item }}.yml."
+  when: slurm_worker_resources.RealMemory is defined
+
+- name: Convert the mapped worker memory to MiB
+  ansible.builtin.set_fact:
+    slurm_worker_resources: >-
+      {{ slurm_worker_resources | combine({
+        'RealMemory': ((memory_size | float) * memory_units[memory_unit]) | int
+      }) }}
+  vars:
+    memory_value: "{{ slurm_worker_resources.RealMemory | string }}"
+    memory_size: "{{ memory_value | regex_replace('[A-Za-z]+$', '') }}"
+    memory_unit: "{{ memory_value | regex_search('[A-Za-z]+$') | default('MiB', true) | upper }}"
+    # hwloc's MB/GB labels denote binary units, as do explicit MiB/GiB labels.
+    memory_units:
+      B: 0.00000095367431640625
+      KB: 0.0009765625
+      KIB: 0.0009765625
+      MB: 1
+      MIB: 1
+      GB: 1024
+      GIB: 1024
+      TB: 1048576
+      TIB: 1048576
+  when: slurm_worker_resources.RealMemory is defined
+
+- name: Validate the converted worker memory
+  ansible.builtin.assert:
+    that:
+      - slurm_worker_resources.RealMemory is integer
+      - slurm_worker_resources.RealMemory > 0
+    fail_msg: "RealMemory must convert to at least 1 MiB in cmdb/{{ item }}.yml."
+  when: slurm_worker_resources.RealMemory is defined
+
 - name: Validate mapped Slurm parameters
   ansible.builtin.assert:
     that:

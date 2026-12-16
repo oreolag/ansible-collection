@@ -12,9 +12,9 @@ SlurmdSpoolDir=/var/spool/slurmd
 SlurmctldPidFile=/run/slurmctld.pid
 SlurmdPidFile=/run/slurmd.pid
 
-# First version: CPU scheduling only. Memory and NUMA mapping come separately.
+# CPU and memory scheduling. NUMA mapping and cgroup enforcement come separately.
 SelectType=select/cons_tres
-SelectTypeParameters=CR_CPU
+SelectTypeParameters=CR_CPU_Memory
 ProctrackType=proctrack/linuxproc
 TaskPlugin=task/affinity
 
