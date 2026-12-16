@@ -49,6 +49,13 @@
   loop_control:
     label: "{{ item }}"
 
+- name: Require a shared local storage path for this cluster
+  ansible.builtin.assert:
+    that:
+      - slurm_workers | map(attribute='TmpFS') | unique | list | length == 1
+    fail_msg: "TmpFS is a shared Slurm setting; all workers must map to the same local storage path."
+  when: slurm_worker_fields.TmpFS is defined
+
 - name: Ensure the Slurm configuration directory exists
   ansible.builtin.file:
     path: /etc/slurm

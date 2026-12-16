@@ -14,6 +14,8 @@
       RealMemory:
         source: devices.cpu.memory
         real_memory_assigned_percent: 75
+      TmpDisk: devices.cpu.storage.user.capacity
+      TmpFS: devices.cpu.storage.user.path
 
   roles:
     - oreol.mgmt.slurm_configure

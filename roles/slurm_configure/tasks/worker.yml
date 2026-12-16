@@ -79,6 +79,51 @@
     fail_msg: "RealMemory must convert to at least 1 MiB in cmdb/{{ item }}.yml."
   when: slurm_worker_resources.RealMemory is defined
 
+- name: Validate the mapped worker storage capacity
+  ansible.builtin.assert:
+    that:
+      - (slurm_worker_resources.TmpDisk | string) is match('(?i)^[0-9]+([.][0-9]+)?([KMGT]i?B|B)?$')
+    fail_msg: "Map TmpDisk to a positive storage capacity, such as 3GB, in cmdb/{{ item }}.yml."
+  when: slurm_worker_resources.TmpDisk is defined
+
+- name: Convert the mapped worker storage to MiB
+  ansible.builtin.set_fact:
+    slurm_worker_resources: >-
+      {{ slurm_worker_resources | combine({
+        'TmpDisk': ((storage_size | float) * storage_units[storage_unit]) | int
+      }) }}
+  vars:
+    storage_value: "{{ slurm_worker_resources.TmpDisk | string }}"
+    storage_size: "{{ storage_value | regex_replace('[A-Za-z]+$', '') }}"
+    storage_unit: "{{ storage_value | regex_search('[A-Za-z]+$') | default('MiB', true) | upper }}"
+    storage_units:
+      B: 0.00000095367431640625
+      KB: 0.0009765625
+      KIB: 0.0009765625
+      MB: 1
+      MIB: 1
+      GB: 1024
+      GIB: 1024
+      TB: 1048576
+      TIB: 1048576
+  when: slurm_worker_resources.TmpDisk is defined
+
+- name: Validate the converted worker storage
+  ansible.builtin.assert:
+    that:
+      - slurm_worker_resources.TmpDisk is integer
+      - slurm_worker_resources.TmpDisk > 0
+    fail_msg: "TmpDisk must convert to at least 1 MiB in cmdb/{{ item }}.yml."
+  when: slurm_worker_resources.TmpDisk is defined
+
+- name: Validate the mapped worker storage path
+  ansible.builtin.assert:
+    that:
+      - slurm_worker_resources.TmpFS is string
+      - slurm_worker_resources.TmpFS is match('^/')
+    fail_msg: "Map TmpFS to an absolute local storage path in cmdb/{{ item }}.yml."
+  when: slurm_worker_resources.TmpFS is defined
+
 - name: Validate mapped Slurm parameters
   ansible.builtin.assert:
     that:
